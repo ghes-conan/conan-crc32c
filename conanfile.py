@@ -3,7 +3,7 @@ from conans import ConanFile, CMake
 
 class GoogleCRC32CConan(ConanFile):
     name = "crc32c"
-    version = "1.0.6"
+    version = "1.1.0"
     url = "https://github.com/google/crc32c/archive/{}.tar.gz".format(version)
     homepage = "https://github.com/google/crc32c"
     settings = "os", "compiler", "build_type", "arch"
@@ -11,6 +11,7 @@ class GoogleCRC32CConan(ConanFile):
     license = "BSD"
     description = "CRC32C implementation with support for CPU-specific acceleration instructions"
     requires = ()
+    exports = ["CMakeLists.txt"]
     build_requires = ()
     options = {"fPIC": [True, False]}
     default_options = {"fPIC": False}
@@ -22,10 +23,12 @@ class GoogleCRC32CConan(ConanFile):
     # https://docs.conan.io/en/latest/howtos/cmake_install.html#reuse-cmake-install
     def _configure_cmake(self):
         cmake = CMake(self)
+        if self.options["fPIC"]:
+            cmake.definitions["CMAKE_POSITION_INDEPENDENT_CODE"] = True
         cmake.definitions["CRC32C_BUILD_TESTS"] = 0
         cmake.definitions["CRC32C_BUILD_BENCHMARKS"] = 0
         cmake.definitions["CRC32C_USE_GLOG"] = 0
-        cmake.configure(source_folder="crc32c")
+        cmake.configure()
         return cmake
 
     def build(self):
